@@ -208,7 +208,13 @@ def points_to_vehicle(xyz, axes) -> np.ndarray:
     Example (once): sensor ``(0, -10, 1)`` (10 m in front) -> vehicle ``(10, 0, 1)``.
     """
     # TODO 1: write your code here (see README).
-    raise NotImplementedError("TODO 1")
+    p = np.asarray(xyz, dtype=np.float64).reshape(-1, 3)
+    c, s = _rot(axes["yaw"])
+    out = np.empty((len(p), 3), dtype=np.float32)
+    out[:, 0] = c * p[:, 0] - s * p[:, 1]
+    out[:, 1] = s * p[:, 0] + c * p[:, 1]
+    out[:, 2] = p[:, 2]
+    return out
 
 
 def box_to_vehicle(b, axes):
@@ -218,7 +224,12 @@ def box_to_vehicle(b, axes):
     ``yaw = wrap_pi(yaw + axes["yaw"])``. Return a NEW dict (do not modify ``b``).
     """
     # TODO 1: write your code here (see README).
-    raise NotImplementedError("TODO 1")
+    c, s = _rot(axes["yaw"])
+    out = dict(b)
+    out["x"] = c * b["x"] - s * b["y"]
+    out["y"] = s * b["x"] + c * b["y"]
+    out["yaw"] = wrap_pi(b["yaw"] + axes["yaw"])
+    return out
 
 
 def box_to_sensor(b, axes):
